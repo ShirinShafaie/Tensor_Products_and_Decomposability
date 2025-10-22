@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise 4: Tensor Products and Decomposability</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #000;
+            color: #e8e8ea;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.7;
+        }
+
+        .header {
+            padding: 2rem;
+            border-bottom: 1px solid #222;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            border-bottom: 1px solid #111;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+        }
+
+        .question {
+            background: rgba(255,255,255,0.03);
+            border-left: 3px solid #666;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-style: italic;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 4px;
+            margin: 2rem 0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 1.5rem;
+            min-width: 280px;
+            backdrop-filter: blur(10px);
+        }
+
+        .slider-group {
+            margin: 1rem 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .slider-value {
+            font-family: 'Courier New', monospace;
+            color: #63b3ed;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 2px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .matrix-display {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .matrix-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 0.5rem;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .matrix-4x4 {
+            grid-template-columns: repeat(4, 70px);
+        }
+
+        .matrix-2x2 {
+            grid-template-columns: repeat(2, 70px);
+        }
+
+        .matrix-cell {
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .derivation {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .derivation-title {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+        }
+
+        .step-num {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: #333;
+            color: #fff;
+            text-align: center;
+            line-height: 28px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .formula-box {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #333;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .answer-box {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid #555;
+            border-radius: 4px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .answer-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .factorization {
+            background: rgba(0,0,0,0.4);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .insight-box {
+            background: linear-gradient(135deg, rgba(66, 153, 225, 0.15), rgba(49, 130, 206, 0.08));
+            border-left: 4px solid #4299e1;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 4px;
+        }
+
+        .insight-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #63b3ed;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .insight-title::before {
+            content: "💡 ";
+            font-size: 1.4rem;
+        }
+
+        .insight-content {
+            line-height: 1.9;
+            color: #cbd5e0;
+        }
+
+        .insight-content h4 {
+            color: #90cdf4;
+            margin: 1.5rem 0 0.75rem 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .insight-content p {
+            margin: 0.75rem 0;
+        }
+
+        .insight-content ul {
+            margin: 1rem 0 1rem 1.5rem;
+            list-style-type: disc;
+        }
+
+        .insight-content li {
+            margin: 0.5rem 0;
+            padding-left: 0.5rem;
+        }
+
+        .insight-content strong {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .insight-content code {
+            background: rgba(0,0,0,0.4);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #fbd38d;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 4px;
+            margin: 1rem 0;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #444;
+        }
+
+        .status-dot.active {
+            background: #fff;
+            box-shadow: 0 0 15px rgba(255,255,255,0.8);
+        }
+
+        .info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 1.5rem;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            font-family: 'Courier New', monospace;
+            color: #4fd1c5;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1200px) {
+            .controls, .info-panel {
+                position: relative;
+                top: 0;
+                right: 0;
+                left: 0;
+                bottom: 0;
+                margin: 1rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Exercise 4: Tensor Products and Decomposability</h1>
+        <div class="meta">Shirin Shafaie · Assignment 2. Due: Oct 21, 2025 . Geometry of Quantum Mechanics . Professor Marco Gualtieri · Fields Institute</div>
+    </div>
+
+    <!-- ==================== PART 1 ==================== -->
+    <div class="section">
+        <h2 class="section-title">Part 1: Matrix of A⊗B</h2>
+        
+        <div class="question">
+            Let A, B be endomorphisms of V so that $Ae_j = \sum_i a_{ij}e_i$ and $Be_j = \sum_i b_{ij}e_i$.
+            Ordering the basis of $V \otimes V$ lexicographically as $(e_0 \otimes e_0, e_0 \otimes e_1, e_1 \otimes e_0, e_1 \otimes e_1)$,
+            write the matrix of the endomorphism $A \otimes B$.
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="kronecker-canvas"></canvas>
+            <div class="controls">
+                <div style="font-size: 1rem; margin-bottom: 1rem;">Matrix A</div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>a₀₀</span>
+                        <span class="slider-value" id="a00-val">1.0</span>
+                    </div>
+                    <input type="range" id="a00" min="-2" max="2" step="0.1" value="1">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>a₀₁</span>
+                        <span class="slider-value" id="a01-val">0.0</span>
+                    </div>
+                    <input type="range" id="a01" min="-2" max="2" step="0.1" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>a₁₀</span>
+                        <span class="slider-value" id="a10-val">0.0</span>
+                    </div>
+                    <input type="range" id="a10" min="-2" max="2" step="0.1" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>a₁₁</span>
+                        <span class="slider-value" id="a11-val">-1.0</span>
+                    </div>
+                    <input type="range" id="a11" min="-2" max="2" step="0.1" value="-1">
+                </div>
+                <div style="font-size: 1rem; margin: 1.5rem 0 1rem;">Matrix B</div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>b₀₀</span>
+                        <span class="slider-value" id="b00-val">1.0</span>
+                    </div>
+                    <input type="range" id="b00" min="-2" max="2" step="0.1" value="1">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>b₀₁</span>
+                        <span class="slider-value" id="b01-val">0.0</span>
+                    </div>
+                    <input type="range" id="b01" min="-2" max="2" step="0.1" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>b₁₀</span>
+                        <span class="slider-value" id="b10-val">0.0</span>
+                    </div>
+                    <input type="range" id="b10" min="-2" max="2" step="0.1" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>b₁₁</span>
+                        <span class="slider-value" id="b11-val">-1.0</span>
+                    </div>
+                    <input type="range" id="b11" min="-2" max="2" step="0.1" value="-1">
+                </div>
+            </div>
+        </div>
+
+        <div class="matrix-display">
+            <div class="matrix-title">A ⊗ B =</div>
+            <div class="matrix-grid matrix-4x4" id="kronecker-matrix"></div>
+        </div>
+
+        <div class="insight-box">
+            <div class="insight-title">What You're Seeing: Block Structure Visualization</div>
+            <div class="insight-content">
+                <h4>The 3D Visualization</h4>
+                <p>The floating cubes above represent the 4×4 Kronecker product matrix A⊗B. Each cube is one entry of the matrix, and its visual properties encode mathematical information:</p>
+                <ul>
+                    <li><strong>Cube size</strong> = absolute value of the entry (bigger cube = larger number)</li>
+                    <li><strong>Cube color</strong> = sign of the entry (white = positive, gray = negative)</li>
+                    <li><strong>Position</strong> = row and column in the matrix</li>
+                </ul>
+
+                <h4>The Block Structure</h4>
+                <p>The power of this visualization is that you can <em>see</em> the block structure geometrically. The 16 cubes naturally cluster into four 2×2 groups:</p>
+                <ul>
+                    <li><strong>Top-left quadrant</strong> (4 cubes) = <code>a₀₀ · B</code> — the entire B matrix scaled by a₀₀</li>
+                    <li><strong>Top-right quadrant</strong> (4 cubes) = <code>a₀₁ · B</code> — the entire B matrix scaled by a₀₁</li>
+                    <li><strong>Bottom-left quadrant</strong> (4 cubes) = <code>a₁₀ · B</code> — the entire B matrix scaled by a₁₀</li>
+                    <li><strong>Bottom-right quadrant</strong> (4 cubes) = <code>a₁₁ · B</code> — the entire B matrix scaled by a₁₁</li>
+                </ul>
+
+                <h4>Interactive Exploration</h4>
+                <p><strong>Try this:</strong> Drag the <code>a₀₀</code> slider (currently showing in <span style="color: #63b3ed;">blue</span>) and watch what happens. Notice how all 4 cubes in the top-left quadrant grow or shrink together—they're all being multiplied by the same scalar. This is the block structure in action.</p>
+                
+                <p><strong>Animation:</strong> You can rotate the visualization by clicking and dragging on it. Use your scroll wheel to zoom in and out. The cubes slowly auto-rotate to help you see the 3D structure.</p>
+
+                <h4>Why This Matters</h4>
+                <p>The Kronecker product isn't just a formula—it has geometric meaning. This block structure is crucial for understanding tensor products in quantum mechanics, where it represents composite systems. The visualization makes an abstract 16-number array into something spatially comprehensible.</p>
+            </div>
+        </div>
+
+        <div class="derivation">
+            <div class="derivation-title">Derivation</div>
+            
+            <div class="step">
+                <span class="step-num">1</span>
+                <strong>Definition:</strong> The tensor product $A \otimes B$ acts as $(A \otimes B)(v_1 \otimes v_2) = A(v_1) \otimes B(v_2)$
+            </div>
+
+            <div class="step">
+                <span class="step-num">2</span>
+                <strong>Compute on basis:</strong> We need $(A \otimes B)(e_i \otimes e_j)$ for all $i,j \in \{0,1\}$
+                <div class="formula-box">
+                    $(A \otimes B)(e_i \otimes e_j) = A(e_i) \otimes B(e_j) = \left(\sum_k a_{ki}e_k\right) \otimes \left(\sum_\ell b_{\ell j}e_\ell\right)$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">3</span>
+                <strong>Expand:</strong> Using bilinearity of $\otimes$:
+                <div class="formula-box">
+                    $= \sum_{k,\ell} a_{ki} b_{\ell j} (e_k \otimes e_\ell)$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">4</span>
+                <strong>Matrix entry:</strong> The coefficient of $e_k \otimes e_\ell$ in the image of $e_i \otimes e_j$ is $a_{ki}b_{\ell j}$.
+                In lexicographic ordering, this gives the matrix entry $(A \otimes B)_{(k,\ell),(i,j)} = a_{ki}b_{\ell j}$
+            </div>
+        </div>
+
+        <div class="answer-box">
+            <div class="answer-title">Answer to Part 1</div>
+            <p>The matrix of $A \otimes B$ is the Kronecker product:</p>
+            <div class="formula-box">
+                $A \otimes B = \begin{pmatrix}
+                a_{00}B & a_{01}B \\
+                a_{10}B & a_{11}B
+                \end{pmatrix}$
+            </div>
+            <p style="margin-top: 1rem;">where each $a_{ij}$ multiplies the entire $2 \times 2$ block $B$, yielding a $4 \times 4$ matrix.</p>
+        </div>
+    </div>
+
+    <!-- ==================== PART 2 ==================== -->
+    <div class="section">
+        <h2 class="section-title">Part 2: Decomposability in V⊗V</h2>
+        
+        <div class="question">
+            Exactly when will a general vector in $V \otimes V$, namely
+            $p(e_0 \otimes e_0) + q(e_0 \otimes e_1) + r(e_1 \otimes e_0) + s(e_1 \otimes e_1)$,
+            be decomposable, i.e., of the form $v_1 \otimes v_2$ for $v_1, v_2 \in V$?
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="segre-canvas"></canvas>
+            <div class="controls">
+                <div style="font-size: 1rem; margin-bottom: 1rem;">State Coefficients</div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>p</span>
+                        <span class="slider-value" id="p-val">1.0</span>
+                    </div>
+                    <input type="range" id="p" min="-2" max="2" step="0.05" value="1">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>q</span>
+                        <span class="slider-value" id="q-val">0.0</span>
+                    </div>
+                    <input type="range" id="q" min="-2" max="2" step="0.05" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>r</span>
+                        <span class="slider-value" id="r-val">0.0</span>
+                    </div>
+                    <input type="range" id="r" min="-2" max="2" step="0.05" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>s</span>
+                        <span class="slider-value" id="s-val">1.0</span>
+                    </div>
+                    <input type="range" id="s" min="-2" max="2" step="0.05" value="1">
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="metric">
+                    <span>ps =</span>
+                    <span class="metric-value" id="ps-val">1.00</span>
+                </div>
+                <div class="metric">
+                    <span>qr =</span>
+                    <span class="metric-value" id="qr-val">0.00</span>
+                </div>
+                <div class="metric">
+                    <span>ps - qr =</span>
+                    <span class="metric-value" id="det-val">1.00</span>
+                </div>
+                <div class="status">
+                    <div class="status-dot active" id="status-dot"></div>
+                    <span id="status-text">Separable</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="factorization" id="factorization-display">
+            When separable, the factorization will appear here.
+        </div>
+
+        <div class="insight-box">
+            <div class="insight-title">What You're Seeing: The Segre Variety and Entanglement</div>
+            <div class="insight-content">
+                <h4>The White Point Cloud</h4>
+                <p>The cloudy white surface you see is the <strong>Segre variety</strong>—a fundamental object in algebraic geometry. Each tiny white dot represents one separable (product) state v₁⊗v₂. Together, these dots trace out a 2-dimensional surface embedded in 4-dimensional space (we're looking at a 3D projection).</p>
+                
+                <p>Mathematically, this surface is defined by the equation <code>ps - qr = 0</code>. Every point on this surface corresponds to a state that can be written as a simple product of two vectors.</p>
+
+                <h4>The Glowing Sphere (Your State)</h4>
+                <p>The sphere represents YOUR current state with coefficients (p, q, r, s). Its position in 3D space is determined by your slider values (shown in <span style="color: #63b3ed;">blue</span>). The sphere's appearance tells you whether your state is separable or entangled:</p>
+                <ul>
+                    <li><strong>White glow + on the cloud</strong> → State is SEPARABLE (ps-qr ≈ 0)
+                        <ul>
+                            <li>The sphere sits directly on the Segre variety surface</li>
+                            <li>Bright white emission indicates it's a product state</li>
+                            <li>The factorization box below shows exactly what v₁ and v₂ are</li>
+                            <li>No gray connecting line appears</li>
+                        </ul>
+                    </li>
+                    <li><strong>Gray dim + floating away</strong> → State is ENTANGLED (ps-qr ≠ 0)
+                        <ul>
+                            <li>The sphere is displaced from the surface</li>
+                            <li>Dim gray color indicates quantum entanglement</li>
+                            <li>A gray line connects the sphere to the nearest point on the Segre variety</li>
+                            <li>The line's length measures "how entangled" the state is</li>
+                            <li>The factorization box shows this state cannot be written as v₁⊗v₂</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4>The Live Computation Panel</h4>
+                <p>On the left, you see real-time calculations (in <span style="color: #4fd1c5;">cyan</span>):</p>
+                <ul>
+                    <li><code>ps</code> = product of first and last coefficients</li>
+                    <li><code>qr</code> = product of middle coefficients</li>
+                    <li><code>ps - qr</code> = the determinant (zero ↔ separable)</li>
+                    <li>Status indicator: white glowing dot when separable, gray when entangled</li>
+                </ul>
+
+                <h4>Interactive Exploration</h4>
+                <p><strong>Try this experiment:</strong> Start with the default values (p=1, q=0, r=0, s=1). You're at ps-qr=0, perfectly separable. Now slowly drag the <code>q</code> slider from 0 to 1. Watch carefully:</p>
+                <ol>
+                    <li>The sphere starts lifting off the cloud</li>
+                    <li>The glow dims from white to gray</li>
+                    <li>A gray line appears showing the displacement</li>
+                    <li>The <code>ps-qr</code> value (cyan) increases</li>
+                    <li>You're watching quantum entanglement appear in real-time!</li>
+                </ol>
+
+                <p><strong>Animation:</strong> The entire scene slowly auto-rotates so you can see the surface from different angles. Click and drag to manually rotate, or scroll to zoom. The parametric generation creates 60×60 = 3600 points to render the Segre variety smoothly.</p>
+
+                <h4>Why This Matters</h4>
+                <p>This visualization makes abstract algebra concrete: separability isn't just an equation—it's a geometric property. States that satisfy ps=qr live on a surface. States that don't are expelled into the surrounding space. The distance from the surface quantifies entanglement. This is the geometry underlying quantum mechanics.</p>
+            </div>
+        </div>
+
+        <div class="derivation">
+            <div class="derivation-title">Derivation</div>
+            
+            <div class="step">
+                <span class="step-num">1</span>
+                <strong>Assumption:</strong> Suppose decomposable, so $\exists v_1 = \alpha_0 e_0 + \alpha_1 e_1$ and $v_2 = \beta_0 e_0 + \beta_1 e_1$ with
+                <div class="formula-box">
+                    $v_1 \otimes v_2 = p(e_0 \otimes e_0) + q(e_0 \otimes e_1) + r(e_1 \otimes e_0) + s(e_1 \otimes e_1)$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">2</span>
+                <strong>Expand left side:</strong>
+                <div class="formula-box">
+                    $v_1 \otimes v_2 = \alpha_0\beta_0(e_0 \otimes e_0) + \alpha_0\beta_1(e_0 \otimes e_1) + \alpha_1\beta_0(e_1 \otimes e_0) + \alpha_1\beta_1(e_1 \otimes e_1)$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">3</span>
+                <strong>Equate coefficients:</strong>
+                <div class="formula-box">
+                    $p = \alpha_0\beta_0, \quad q = \alpha_0\beta_1, \quad r = \alpha_1\beta_0, \quad s = \alpha_1\beta_1$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">4</span>
+                <strong>Compute products:</strong>
+                <div class="formula-box">
+                    $ps = \alpha_0\beta_0 \cdot \alpha_1\beta_1 = \alpha_0\alpha_1\beta_0\beta_1$
+                </div>
+                <div class="formula-box">
+                    $qr = \alpha_0\beta_1 \cdot \alpha_1\beta_0 = \alpha_0\alpha_1\beta_0\beta_1$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">5</span>
+                <strong>Conclusion:</strong> Therefore $ps = qr$, i.e., $ps - qr = 0$
+            </div>
+
+            <div class="step">
+                <span class="step-num">6</span>
+                <strong>Converse:</strong> If $ps - qr = 0$, the matrix $\begin{pmatrix}p & q \\ r & s\end{pmatrix}$ has rank $\leq 1$,
+                so it factors as $\begin{pmatrix}\alpha_0 \\ \alpha_1\end{pmatrix}\begin{pmatrix}\beta_0 & \beta_1\end{pmatrix}$, giving the decomposition.
+            </div>
+        </div>
+
+        <div class="answer-box">
+            <div class="answer-title">Answer to Part 2</div>
+            <p>The vector is decomposable if and only if:</p>
+            <div class="formula-box" style="font-size: 1.3rem;">
+                $ps - qr = 0$
+            </div>
+            <p style="margin-top: 1rem;">Equivalently, $\det\begin{pmatrix}p & q \\ r & s\end{pmatrix} = 0$, i.e., the coefficient matrix has rank $\leq 1$.</p>
+        </div>
+    </div>
+
+    <!-- ==================== PART 3 ==================== -->
+    <div class="section">
+        <h2 class="section-title">Part 3: Decomposability in V⊗V⊗V</h2>
+        
+        <div class="question">
+            Determine the condition on coefficients $c_{ijk}$ which guarantees that the tensor
+            $c_{ijk}e_i \otimes e_j \otimes e_k$ is decomposable, in the sense that there exist $u, v, w \in V$ with
+            $c_{ijk}e_i \otimes e_j \otimes e_k = u \otimes v \otimes w$.
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="triple-canvas"></canvas>
+            <div class="controls" style="max-height: 85%; overflow-y: auto;">
+                <div style="font-size: 1rem; margin-bottom: 1rem;">Slice k=0</div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₀₀₀</span>
+                        <span class="slider-value" id="c000-val">1.0</span>
+                    </div>
+                    <input type="range" id="c000" min="-5" max="5" step="0.1" value="1">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₀₁₀</span>
+                        <span class="slider-value" id="c010-val">2.0</span>
+                    </div>
+                    <input type="range" id="c010" min="-5" max="5" step="0.1" value="2">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₁₀₀</span>
+                        <span class="slider-value" id="c100-val">3.0</span>
+                    </div>
+                    <input type="range" id="c100" min="-5" max="5" step="0.1" value="3">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₁₁₀</span>
+                        <span class="slider-value" id="c110-val">6.0</span>
+                    </div>
+                    <input type="range" id="c110" min="-5" max="5" step="0.1" value="6">
+                </div>
+                <div style="font-size: 1rem; margin: 1.5rem 0 1rem;">Slice k=1</div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₀₀₁</span>
+                        <span class="slider-value" id="c001-val">2.0</span>
+                    </div>
+                    <input type="range" id="c001" min="-5" max="5" step="0.1" value="2">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₀₁₁</span>
+                        <span class="slider-value" id="c011-val">4.0</span>
+                    </div>
+                    <input type="range" id="c011" min="-5" max="5" step="0.1" value="4">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₁₀₁</span>
+                        <span class="slider-value" id="c101-val">6.0</span>
+                    </div>
+                    <input type="range" id="c101" min="-5" max="5" step="0.1" value="6">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>c₁₁₁</span>
+                        <span class="slider-value" id="c111-val">12.0</span>
+                    </div>
+                    <input type="range" id="c111" min="-5" max="5" step="0.1" value="12">
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="metric">
+                    <span>det(M₀) =</span>
+                    <span class="metric-value" id="det0-val">0.00</span>
+                </div>
+                <div class="metric">
+                    <span>det(M₁) =</span>
+                    <span class="metric-value" id="det1-val">0.00</span>
+                </div>
+                <div class="metric">
+                    <span>λ =</span>
+                    <span class="metric-value" id="lambda-val">2.00</span>
+                </div>
+                <div class="status">
+                    <div class="status-dot active" id="status3-dot"></div>
+                    <span id="status3-text">Separable</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="insight-box">
+            <div class="insight-title">What You're Seeing: Matrix Slicing and the Triple Tensor</div>
+            <div class="insight-content">
+                <h4>The Two Cube Groups</h4>
+                <p>You're looking at 8 coefficients organized into two separate 2×2 matrices, visualized as cube groups:</p>
+                <ul>
+                    <li><strong>Left group (4 cubes)</strong> = Matrix M₀, the "k=0 slice"
+                        <ul><li>Contains: c₀₀₀, c₀₁₀, c₁₀₀, c₁₁₀</li></ul>
+                    </li>
+                    <li><strong>Right group (4 cubes)</strong> = Matrix M₁, the "k=1 slice"
+                        <ul><li>Contains: c₀₀₁, c₀₁₁, c₁₀₁, c₁₁₁</li></ul>
+                    </li>
+                </ul>
+                <p>Each cube's size = coefficient magnitude, color = sign (white: positive, gray: negative).</p>
+
+                <h4>The Glowing Rings (Rank Indicators)</h4>
+                <p>Around each matrix slice, you see a glowing torus (ring). This is a <em>real-time rank indicator</em>:</p>
+                <ul>
+                    <li><strong>Bright white ring</strong> = det(Mₖ) ≈ 0 → rank ≤ 1 ✓
+                        <ul><li>The matrix can be factored as a column times a row</li>
+                            <li>The ring glows brightly to signal "rank condition satisfied"</li></ul>
+                    </li>
+                    <li><strong>Dim gray ring</strong> = det(Mₖ) ≠ 0 → rank = 2 ✗
+                        <ul><li>The matrix is full rank</li>
+                            <li>The ring is barely visible to signal "rank condition failed"</li></ul>
+                    </li>
+                </ul>
+                <p>Every time you move a slider, the visualization immediately recomputes both determinants and updates the rings.</p>
+
+                <h4>The Two Separability Conditions</h4>
+                <p>For the triple tensor c^{ijk}e_i⊗e_j⊗e_k to be separable (decomposable as u⊗v⊗w), BOTH conditions must hold:</p>
+                <ol>
+                    <li><strong>Rank Condition:</strong> BOTH M₀ and M₁ must have rank ≤ 1
+                        <ul><li>Visual check: Are BOTH rings bright white?</li></ul>
+                    </li>
+                    <li><strong>Proportionality Condition:</strong> The matrices must be scalar multiples: M₁ = λ·M₀
+                        <ul><li>Visual check: Do the two cube groups look "similar" in shape?</li>
+                            <li>Algebraic check: The λ value is shown in <span style="color: #4fd1c5;">cyan</span> (or "N/A" if not proportional)</li></ul>
+                    </li>
+                </ol>
+
+                <h4>The Live Computation Panel</h4>
+                <p>On the left, you see three values computed in real-time (shown in <span style="color: #4fd1c5;">cyan</span>):</p>
+                <ul>
+                    <li><code>det(M₀)</code> = c₀₀₀·c₁₁₀ - c₀₁₀·c₁₀₀ (should be ≈ 0)</li>
+                    <li><code>det(M₁)</code> = c₀₀₁·c₁₁₁ - c₀₁₁·c₁₀₁ (should be ≈ 0)</li>
+                    <li><code>λ</code> = the proportionality factor M₁/M₀ (if it exists)</li>
+                </ul>
+
+                <h4>Understanding the Default Configuration</h4>
+                <p>The default values demonstrate a perfect separable state:</p>
+                <ul>
+                    <li>M₀ = [1, 2; 3, 6] → det = 1×6 - 2×3 = 0 ✓ (bright ring)</li>
+                    <li>M₁ = [2, 4; 6, 12] → det = 2×12 - 4×6 = 0 ✓ (bright ring)</li>
+                    <li>M₁ = 2·M₀ (every entry of M₁ is exactly double M₀) ✓</li>
+                    <li>This factors as u⊗v⊗w where the third factor w has coordinates in ratio 1:2</li>
+                </ul>
+
+                <h4>Interactive Exploration</h4>
+                <p><strong>Breaking separability experiment:</strong> Change c₁₁₁ from 12 to 11. Watch what happens:</p>
+                <ol>
+                    <li>The right ring dims (det(M₁) becomes non-zero)</li>
+                    <li>The right ring loses its glow</li>
+                    <li>The status changes from "Separable" to "Entangled: det(M₁)≠0"</li>
+                    <li>The λ value becomes "N/A" (proportionality is broken)</li>
+                    <li>The two cube groups no longer look similar</li>
+                </ol>
+                <p>You've just watched a separable 3-qubit state become entangled by changing a single coefficient!</p>
+
+                <p><strong>Animation:</strong> Click and drag to rotate the view. Both cube groups rotate together. The rings stay fixed to their respective slices. Use scroll to zoom in and examine individual cubes.</p>
+
+                <h4>Why This Matters</h4>
+                <p>Triple tensor decomposability is harder to visualize than the 2-tensor case—there's no simple "surface" like the Segre variety. Instead, the condition manifests through matrix slicing: you slice the 8D tensor into two 2D matrices and check rank + proportionality. This computational structure is what the visualization exposes. The glowing rings make determinant conditions visible, and the spatial separation of slices makes proportionality geometrically checkable.</p>
+            </div>
+        </div>
+
+        <div class="derivation">
+            <div class="derivation-title">Derivation</div>
+            
+            <div class="step">
+                <span class="step-num">1</span>
+                <strong>Setup:</strong> Let $u = \alpha_0 e_0 + \alpha_1 e_1$, $v = \beta_0 e_0 + \beta_1 e_1$, $w = \gamma_0 e_0 + \gamma_1 e_1$
+                <div class="formula-box">
+                    $u \otimes v \otimes w = \sum_{i,j,k} \alpha_i \beta_j \gamma_k (e_i \otimes e_j \otimes e_k)$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">2</span>
+                <strong>Factorization condition:</strong> For decomposability, we need $c_{ijk} = \alpha_i \beta_j \gamma_k$ for all $i,j,k$
+            </div>
+
+            <div class="step">
+                <span class="step-num">3</span>
+                <strong>Matrix slices:</strong> Define $M_k$ as the $2 \times 2$ matrix with $(M_k)_{ij} = c_{ijk}$. Then:
+                <div class="formula-box">
+                    $M_0 = \begin{pmatrix} c_{000} & c_{010} \\ c_{100} & c_{110} \end{pmatrix}, \quad
+                    M_1 = \begin{pmatrix} c_{001} & c_{011} \\ c_{101} & c_{111} \end{pmatrix}$
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-num">4</span>
+                <strong>Rank condition:</strong> If $c_{ijk} = \alpha_i \beta_j \gamma_k$, then
+                <div class="formula-box">
+                    $M_k = \gamma_k \begin{pmatrix} \alpha_0\beta_0 & \alpha_0\beta_1 \\ \alpha_1\beta_0 & \alpha_1\beta_1 \end{pmatrix}$
+                </div>
+                Each $M_k$ has rank $\leq 1$ (or is zero), so $\det(M_k) = 0$
+            </div>
+
+            <div class="step">
+                <span class="step-num">5</span>
+                <strong>Proportionality:</strong> From step 4, $M_1 = (\gamma_1/\gamma_0) M_0$ when $\gamma_0 \neq 0$.
+                So the slices must be proportional: $\exists \lambda: M_1 = \lambda M_0$
+            </div>
+
+            <div class="step">
+                <span class="step-num">6</span>
+                <strong>Converse:</strong> If both conditions hold (rank $\leq 1$ and proportionality), then we can construct $u, v, w$ from the factorizations.
+            </div>
+        </div>
+
+        <div class="answer-box">
+            <div class="answer-title">Answer to Part 3</div>
+            <p>The tensor $\sum c_{ijk}(e_i \otimes e_j \otimes e_k)$ is decomposable if and only if:</p>
+            <div class="formula-box">
+                (1) Each matrix slice has rank $\leq 1$:
+            </div>
+            <div class="formula-box">
+                $c_{000}c_{110} - c_{010}c_{100} = 0$ and $c_{001}c_{111} - c_{011}c_{101} = 0$
+            </div>
+            <div class="formula-box">
+                (2) The slices are proportional:
+            </div>
+            <div class="formula-box">
+                $\exists \lambda: c_{ij1} = \lambda \cdot c_{ij0}$ for all $i, j$
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ PART 1 ============
+        (function() {
+            const canvas = document.getElementById('kronecker-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.setClearColor(0x0a0a0a);
+
+            camera.position.set(10, 8, 10);
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 0.7);
+            pointLight.position.set(15, 15, 15);
+            scene.add(pointLight);
+
+            let cubes = [];
+
+            function update() {
+                const A = [
+                    [parseFloat(document.getElementById('a00').value), parseFloat(document.getElementById('a01').value)],
+                    [parseFloat(document.getElementById('a10').value), parseFloat(document.getElementById('a11').value)]
+                ];
+                const B = [
+                    [parseFloat(document.getElementById('b00').value), parseFloat(document.getElementById('b01').value)],
+                    [parseFloat(document.getElementById('b10').value), parseFloat(document.getElementById('b11').value)]
+                ];
+
+                ['a00', 'a01', 'a10', 'a11', 'b00', 'b01', 'b10', 'b11'].forEach(id => {
+                    document.getElementById(id + '-val').textContent = parseFloat(document.getElementById(id).value).toFixed(1);
+                });
+
+                cubes.forEach(c => scene.remove(c));
+                cubes = [];
+
+                const kron = [
+                    [A[0][0]*B[0][0], A[0][0]*B[0][1], A[0][1]*B[0][0], A[0][1]*B[0][1]],
+                    [A[0][0]*B[1][0], A[0][0]*B[1][1], A[0][1]*B[1][0], A[0][1]*B[1][1]],
+                    [A[1][0]*B[0][0], A[1][0]*B[0][1], A[1][1]*B[0][0], A[1][1]*B[0][1]],
+                    [A[1][0]*B[1][0], A[1][0]*B[1][1], A[1][1]*B[1][0], A[1][1]*B[1][1]]
+                ];
+
+                // Update matrix display
+                const matrixHTML = kron.flat().map(v => 
+                    `<div class="matrix-cell">${v.toFixed(2)}</div>`
+                ).join('');
+                document.getElementById('kronecker-matrix').innerHTML = matrixHTML;
+
+                // 3D viz
+                for (let i = 0; i < 4; i++) {
+                    for (let j = 0; j < 4; j++) {
+                        const value = kron[i][j];
+                        const size = Math.abs(value) * 0.5 + 0.1;
+                        const geometry = new THREE.BoxGeometry(size, size, size);
+                        const material = new THREE.MeshPhongMaterial({
+                            color: value > 0 ? 0xffffff : 0x555555,
+                            transparent: true,
+                            opacity: 0.8
+                        });
+                        const cube = new THREE.Mesh(geometry, material);
+                        cube.position.set(j * 2 - 3, 3 - i * 2, 0);
+                        scene.add(cube);
+                        cubes.push(cube);
+
+                        const edges = new THREE.EdgesGeometry(geometry);
+                        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff }));
+                        line.position.copy(cube.position);
+                        scene.add(line);
+                        cubes.push(line);
+                    }
+                }
+            }
+
+            ['a00', 'a01', 'a10', 'a11', 'b00', 'b01', 'b10', 'b11'].forEach(id => {
+                document.getElementById(id).addEventListener('input', update);
+            });
+
+            update();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+        })();
+
+        // ============ PART 2 ============
+        (function() {
+            const canvas = document.getElementById('segre-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.setClearColor(0x0a0a0a);
+
+            camera.position.set(12, 10, 12);
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 0.8);
+            pointLight.position.set(20, 20, 20);
+            scene.add(pointLight);
+
+            // Segre variety
+            const N = 60;
+            const segrePoints = [];
+            for (let i = 0; i <= N; i++) {
+                const u = (i / N) * 2 * Math.PI;
+                for (let j = 0; j <= N; j++) {
+                    const v = (j / N) * 2 * Math.PI;
+                    const s = Math.cos(u), t = Math.sin(u), p = Math.cos(v), q = Math.sin(v);
+                    segrePoints.push(new THREE.Vector3(s*p*5, s*q*5, t*p*5));
+                }
+            }
+
+            const segreGeometry = new THREE.BufferGeometry().setFromPoints(segrePoints);
+            const segreCloud = new THREE.Points(segreGeometry, new THREE.PointsMaterial({ 
+                color: 0xffffff, size: 0.06, transparent: true, opacity: 0.4
+            }));
+            scene.add(segreCloud);
+
+            // State sphere
+            const stateSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.35, 32, 32),
+                new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.5 })
+            );
+            scene.add(stateSphere);
+
+            const glowSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.6, 32, 32),
+                new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 })
+            );
+            scene.add(glowSphere);
+
+            let connectionLine = null;
+
+            function update() {
+                const p = parseFloat(document.getElementById('p').value);
+                const q = parseFloat(document.getElementById('q').value);
+                const r = parseFloat(document.getElementById('r').value);
+                const s = parseFloat(document.getElementById('s').value);
+
+                ['p', 'q', 'r', 's'].forEach(id => {
+                    document.getElementById(id + '-val').textContent = parseFloat(document.getElementById(id).value).toFixed(1);
+                });
+
+                const det = p * s - q * r;
+                document.getElementById('ps-val').textContent = (p*s).toFixed(2);
+                document.getElementById('qr-val').textContent = (q*r).toFixed(2);
+                document.getElementById('det-val').textContent = det.toFixed(2);
+
+                const norm = Math.sqrt(p*p + q*q + r*r + s*s) || 1;
+                const x = (p*s - q*r) / norm * 5;
+                const y = (p + s) / norm * 4;
+                const z = (q + r) / norm * 4;
+
+                stateSphere.position.set(x, y, z);
+                glowSphere.position.set(x, y, z);
+
+                const isSeparable = Math.abs(det) < 0.1;
+                const statusDot = document.getElementById('status-dot');
+                const statusText = document.getElementById('status-text');
+                const factBox = document.getElementById('factorization-display');
+
+                if (isSeparable) {
+                    stateSphere.material.color.setHex(0xffffff);
+                    stateSphere.material.emissiveIntensity = 0.8;
+                    statusDot.classList.add('active');
+                    statusText.textContent = 'Separable';
+
+                    // Compute factorization
+                    if (Math.abs(p) > 0.01) {
+                        const alpha0 = Math.sqrt(Math.abs(p));
+                        const alpha1 = p !== 0 ? r / (alpha0 || 0.01) : 0;
+                        const beta0 = alpha0;
+                        const beta1 = p !== 0 ? q / (alpha0 || 0.01) : 0;
+                        
+                        factBox.innerHTML = `<strong>Factorization:</strong><br><br>
+                            v₁ = ${alpha0.toFixed(3)} e₀ + ${alpha1.toFixed(3)} e₁<br>
+                            v₂ = ${beta0.toFixed(3)} e₀ + ${beta1.toFixed(3)} e₁<br><br>
+                            Verify: v₁⊗v₂ = ${(alpha0*beta0).toFixed(3)}(e₀⊗e₀) + ${(alpha0*beta1).toFixed(3)}(e₀⊗e₁) + 
+                            ${(alpha1*beta0).toFixed(3)}(e₁⊗e₀) + ${(alpha1*beta1).toFixed(3)}(e₁⊗e₁)`;
+                    } else {
+                        factBox.innerHTML = '<strong>Factorization:</strong> Multiple factorizations exist (zero vector involved)';
+                    }
+
+                    if (connectionLine) {
+                        scene.remove(connectionLine);
+                        connectionLine = null;
+                    }
+                } else {
+                    stateSphere.material.color.setHex(0x888888);
+                    stateSphere.material.emissiveIntensity = 0.3;
+                    statusDot.classList.remove('active');
+                    statusText.textContent = 'Entangled';
+                    factBox.innerHTML = '<strong>Not separable.</strong> State is entangled. Cannot be written as v₁⊗v₂.';
+
+                    if (connectionLine) scene.remove(connectionLine);
+                    const points = [new THREE.Vector3(x, y, z), new THREE.Vector3(0, y, 0)];
+                    connectionLine = new THREE.Line(
+                        new THREE.BufferGeometry().setFromPoints(points),
+                        new THREE.LineBasicMaterial({ color: 0x666666, transparent: true, opacity: 0.5 })
+                    );
+                    scene.add(connectionLine);
+                }
+            }
+
+            ['p', 'q', 'r', 's'].forEach(id => {
+                document.getElementById(id).addEventListener('input', update);
+            });
+
+            update();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                stateSphere.rotation.y += 0.01;
+                renderer.render(scene, camera);
+            }
+            animate();
+        })();
+
+        // ============ PART 3 ============
+        (function() {
+            const canvas = document.getElementById('triple-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.setClearColor(0x0a0a0a);
+
+            camera.position.set(12, 10, 12);
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 0.7);
+            pointLight.position.set(15, 15, 15);
+            scene.add(pointLight);
+
+            let objects = [];
+
+            function update() {
+                const c = {};
+                ['000', '010', '100', '110', '001', '011', '101', '111'].forEach(key => {
+                    c[key] = parseFloat(document.getElementById('c' + key).value);
+                    document.getElementById('c' + key + '-val').textContent = c[key].toFixed(1);
+                });
+
+                objects.forEach(obj => scene.remove(obj));
+                objects = [];
+
+                const matrices = [
+                    [[c['000'], c['010']], [c['100'], c['110']]],
+                    [[c['001'], c['011']], [c['101'], c['111']]]
+                ];
+
+                matrices.forEach((mat, k) => {
+                    const offsetZ = (k - 0.5) * 8;
+                    for (let i = 0; i < 2; i++) {
+                        for (let j = 0; j < 2; j++) {
+                            const value = mat[i][j];
+                            const size = Math.abs(value) * 0.4 + 0.2;
+                            const cube = new THREE.Mesh(
+                                new THREE.BoxGeometry(size, size, size),
+                                new THREE.MeshPhongMaterial({
+                                    color: value > 0 ? 0xffffff : 0x555555,
+                                    transparent: true, opacity: 0.8
+                                })
+                            );
+                            cube.position.set(j * 3 - 1.5, 1.5 - i * 3, offsetZ);
+                            scene.add(cube);
+                            objects.push(cube);
+                        }
+                    }
+                });
+
+                const det0 = c['000'] * c['110'] - c['010'] * c['100'];
+                const det1 = c['001'] * c['111'] - c['011'] * c['101'];
+                
+                document.getElementById('det0-val').textContent = det0.toFixed(2);
+                document.getElementById('det1-val').textContent = det1.toFixed(2);
+
+                const rank0OK = Math.abs(det0) < 0.01;
+                const rank1OK = Math.abs(det1) < 0.01;
+
+                let proportional = false;
+                let lambda = 0;
+                if (Math.abs(c['000']) > 0.01) {
+                    lambda = c['001'] / c['000'];
+                    proportional = ['010', '100', '110'].every(k => 
+                        Math.abs(c[k + '1'] - lambda * c[k + '0']) < 0.1
+                    );
+                }
+
+                document.getElementById('lambda-val').textContent = proportional ? lambda.toFixed(2) : 'N/A';
+
+                // Rings
+                [[0, -4, rank0OK], [1, 4, rank1OK]].forEach(([k, z, isRank1]) => {
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(3, 0.08, 16, 100),
+                        new THREE.MeshBasicMaterial({
+                            color: isRank1 ? 0xffffff : 0x333333,
+                            transparent: true, opacity: isRank1 ? 0.8 : 0.2
+                        })
+                    );
+                    ring.position.set(0, 0, z);
+                    ring.rotation.x = Math.PI / 2;
+                    scene.add(ring);
+                    objects.push(ring);
+                });
+
+                const isSeparable = rank0OK && rank1OK && proportional;
+                const statusDot = document.getElementById('status3-dot');
+                const statusText = document.getElementById('status3-text');
+
+                if (isSeparable) {
+                    statusDot.classList.add('active');
+                    statusText.textContent = 'Separable';
+                } else {
+                    statusDot.classList.remove('active');
+                    const reasons = [];
+                    if (!rank0OK) reasons.push('det(M₀)≠0');
+                    if (!rank1OK) reasons.push('det(M₁)≠0');
+                    if (!proportional) reasons.push('not proportional');
+                    statusText.textContent = 'Entangled: ' + reasons.join(', ');
+                }
+            }
+
+            ['000', '010', '100', '110', '001', '011', '101', '111'].forEach(key => {
+                document.getElementById('c' + key).addEventListener('input', update);
+            });
+
+            update();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+        })();
+
+        // Render math after page load
+        window.addEventListener('load', () => {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body);
+            }
+        });
+    </script>
+</body>
+</html>
